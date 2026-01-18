@@ -1,2 +1,4 @@
 # plenty of test cases here: https://raw.githubusercontent.com/google-deepmind/lm_act/refs/heads/main/data/download.sh
 lm_act
+.venv/
+__pycache__/

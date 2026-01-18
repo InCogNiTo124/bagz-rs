@@ -1,4 +1,5 @@
 use std::ops::Index;
+
 pub struct BagzReader {
     contents: Vec<u8>,
     limits: Vec<u64>,
@@ -33,6 +34,15 @@ impl BagzReader {
                 })
             }
         }
+    }
+
+    pub fn len(&self) -> usize {
+        // -1 because limits has N+1 entries for N items (0 to end)
+        self.limits.len().saturating_sub(1)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
     }
 }
 

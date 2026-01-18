@@ -3,7 +3,12 @@ name = "bagz-rs"
 version = "0.1.0"
 edition = "2024"
 
-[dependencies]
+[lib]
+name = "bagz_rs"
+crate-type = ["cdylib", "rlib"]
 
 [dev-dependencies]
 tempfile = "3.24.0"
+
+[dependencies]
+pyo3 = { version = "0.27.2", features = ["extension-module"] }

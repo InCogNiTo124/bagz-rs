@@ -33,6 +33,13 @@ mod bagz_rs {
             self.inner.len()
         }
 
+        fn __iter__(slf: PyRef<Self>) -> PyBagzIter {
+            PyBagzIter {
+                reader: slf.into(),
+                index: 0,
+            }
+        }
+
         // Allow python to use reader[i]
         fn __getitem__(&self, index: usize) -> PyResult<&[u8]> {
             if index >= self.inner.len() {
@@ -42,6 +49,42 @@ mod bagz_rs {
                 )));
             }
             Ok(&self.inner[index])
+        }
+    }
+
+    // this is for the iterator returned by BagzReader.__iter__()
+    #[pyclass(name = "BagzIter")]
+    struct PyBagzIter {
+        // Py is here to have a reference to a Python object
+        // I don't understand this 100%, but iter is one of the examples of this in the PyO3 docs
+        reader: Py<PyBagzReader>,
+        index: usize,
+    }
+
+    #[pymethods]
+    impl PyBagzIter {
+        fn __iter__(slf: PyRef<Self>) -> PyRef<Self> {
+            slf
+        }
+
+        fn __next__(mut slf: PyRefMut<Self>) -> Option<PyResult<Vec<u8>>> {
+            let index = slf.index;
+            // Acquire the GIL to access the Python object
+            // We map the borrow to access the inner BagzReader
+            let data = Python::attach(|py| {
+                let reader = slf.reader.borrow(py);
+                if index < reader.inner.len() {
+                    // We must own the data to return it without lifetimes linked to the borrow
+                    Some(Ok(reader.inner[index].to_vec()))
+                } else {
+                    None
+                }
+            });
+
+            if data.is_some() {
+                slf.index += 1;
+            }
+            data
         }
     }
 

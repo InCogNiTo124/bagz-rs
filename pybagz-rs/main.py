@@ -2,11 +2,9 @@ import pybagz_rs
 
 examples = [b"abcdef", b"123", b"catcat"]
 
-# TODO: context manager
-writer = pybagz_rs.Writer("test.bagz")
-for example in examples:
-    writer.push(example)
-writer.flush()
+with pybagz_rs.Writer("test.bagz") as writer:
+    for example in examples:
+        writer.push(example)
 
 reader = pybagz_rs.Reader("test.bagz")
 for i, item in enumerate(reader):

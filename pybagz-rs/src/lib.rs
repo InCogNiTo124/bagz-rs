@@ -147,5 +147,21 @@ mod pybagz_rs {
                 .flush()
                 .map_err(|e| pyo3::exceptions::PyIOError::new_err(e.to_string()))
         }
+
+        fn __enter__(slf: PyRef<Self>) -> PyRef<Self> {
+            slf
+        }
+
+        fn __exit__(
+            &mut self,
+            _exc_type: Option<&Bound<'_, PyAny>>,
+            _exc_value: Option<&Bound<'_, PyAny>>,
+            _traceback: Option<&Bound<'_, PyAny>>,
+        ) -> PyResult<()> {
+            // apparently most people ignore exceptions above:
+            // https://github.com/search?q=pyo3+AND+__exit__+path%3A%2F%5C.rs%24%2F&type=code
+            // I don't have much cleanup to do, so I'll let PyO3 handle PyResult from flush
+            self.flush()
+        }
     }
 }

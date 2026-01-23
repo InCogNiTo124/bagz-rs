@@ -1,86 +1,27 @@
-# bagz-rs
+# bagz-rs monorepo
 
-`bagz-rs` is a small Rust library and CLI tool for handling `.bagz` files. It's
-meant to be a pure Rust reimplementation of the `.bagz` file format.
-[bagz](https://github.com/google-deepmind/bagz) is a simple, custom binary
-container format designed to be a straightforward way to store and retrieve
-binary blobs with an index.
+This repository contains the Rust implementation and Python bindings for the
+`.bagz` file format.
 
-> **Note:** This is a passion project and a work in progress. It is not
-> production-ready yet, but it's built with love (and some guidance from
-> Gemini).
+## Structure
 
-## What it does
+- [`bagz-rs`](./bagz-rs): The core Rust library for reading and writing `.bagz`
+  files.
+- [`pybagz_rs`](./pybagz_rs): Python bindings for the core library (PyO3).
 
-It allows you to:
+## About various implementations
 
-1. **Write** multiple binary entries into a single file.
-2. **Read** them back efficiently using an offset table.
-3. **Inspect** files using the included CLI.
+This project is a Pure Rust reimplementation of
+[bagz](https://github.com/google-deepmind/bagz) because I want to learn about
+Rust, library design and PyO3 bindings. Will try my best in making it a drop-in
+replacement (no promises tho)
 
-## Installation
+> **Note:** This is a passion project and a work in progress.
 
-To build the tool, you'll need Rust and Cargo installed.
+## Development
+
+To build the entire workspace:
 
 ```bash
-git clone https://github.com/your-username/bagz-rs.git
-cd bagz-rs
 cargo build --release
 ```
-
-## Usage
-
-### Rust
-
-You can use `bagz-rs` directly in your Rust applications to read and write
-`.bagz` files.
-
-```rust
-use bagz_rs::{BagzWriter, BagzReader};
-
-fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Writing a bagz file
-    let mut writer = BagzWriter::new("test.bagz")?;
-    writer.push(b"Hello")?;
-    writer.push(b"World")?;
-    writer.flush()?;
-
-    // Reading a bagz file
-    let mut reader = BagzReader::new("test.bagz")?;
-
-    // Efficient random access
-    let item = reader.get(1)?;
-    println!("{:?}", item); // Some(b"World")
-
-    Ok(())
-}
-```
-
-### Python
-
-`bagz-rs` aims to provide Python bindings that can serve as a drop-in
-replacement for the official
-[`bagz` Python library](https://pypi.org/project/bagz/).
-
-Ensure you have built the Python extension (e.g., using `maturin build`).
-
-```python
-import bagz_rs
-
-examples = [b"abcdef", b"123", b"catcat"]
-
-# Writing
-writer = bagz_rs.BagzWriter("test.bagz")
-for example in examples:
-    writer.push(example)
-writer.flush()
-
-# Reading
-reader = bagz_rs.BagzReader("test.bagz")
-for i, item in enumerate(reader):
-    print(f"Read item {i}: {item}")
-```
-
-## Why?
-
-I'm brushing up on Rust, library design, and PyO3 interop.

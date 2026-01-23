@@ -1,14 +1,14 @@
-import bagz_rs
+import pybagz_rs
 
 examples = [b"abcdef", b"123", b"catcat"]
 
 # TODO: context manager
-writer = bagz_rs.BagzWriter("test.bagz")
+writer = pybagz_rs.BagzWriter("test.bagz")
 for example in examples:
     writer.push(example)
 writer.flush()
 
-reader = bagz_rs.BagzReader("test.bagz")
+reader = pybagz_rs.BagzReader("test.bagz")
 for i, item in enumerate(reader):
     assert item == examples[i]
 

@@ -1,14 +1,6 @@
-[package]
-name = "bagz-rs"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "3"
 
-[lib]
-name = "bagz_rs"
-crate-type = ["cdylib", "rlib"]
-
-[dev-dependencies]
-tempfile = "3.24.0"
-
-[dependencies]
-pyo3 = { version = "0.27.2", features = ["extension-module"] }
+# I want directories to have underscores, but crates to have hyphens
+# why is this so hard
+members = ["bagz-rs", "pybagz-rs"]

@@ -15,16 +15,16 @@ maturin develop
 ## Usage
 
 ```python
-import pybagz_rs
+import pybagz_rs as bagz
 
 # Writing
-writer = pybagz_rs.BagzWriter("data.bagz")
+writer = bagz.Writer("data.bagz")
 writer.push(b"item1")
 writer.push(b"item2")
 writer.flush()
 
 # Reading
-reader = pybagz_rs.BagzReader("data.bagz")
+reader = bagz.Reader("data.bagz")
 print(reader[1]) # b"item2"
 
 # Supports iter

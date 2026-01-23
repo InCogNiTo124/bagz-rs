@@ -6,7 +6,7 @@ mod pybagz_rs {
     use bagz_rs::{BagzReader, BagzWriter};
     use pyo3::prelude::*;
 
-    #[pyclass(name = "BagzReader")]
+    #[pyclass(name = "Reader")]
     struct PyBagzReader {
         inner: BagzReader,
     }
@@ -82,7 +82,7 @@ mod pybagz_rs {
         }
     }
 
-    #[pyclass(name = "BagzWriter")]
+    #[pyclass(name = "Writer")]
     struct PyBagzWriter {
         inner: BagzWriter,
     }

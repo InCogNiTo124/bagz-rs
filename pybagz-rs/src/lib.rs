@@ -5,6 +5,16 @@ use pyo3::prelude::*;
 mod pybagz_rs {
     use bagz_rs::{BagzReader, BagzWriter};
     use pyo3::prelude::*;
+    use pyo3::types::{PyBytes, PyList, PySlice};
+
+    // pyo3 boilerplate to allow indexing with both integers and slices
+    #[derive(FromPyObject)]
+    enum SequenceIndex<'a> {
+        #[pyo3(transparent, annotation = "int")]
+        Int(isize),
+        #[pyo3(transparent, annotation = "slice")]
+        Slice(Bound<'a, PySlice>),
+    }
 
     #[pyclass(name = "Reader")]
     struct PyBagzReader {
@@ -34,15 +44,45 @@ mod pybagz_rs {
             }
         }
 
-        // Allow python to use reader[i]
-        fn __getitem__(&self, index: usize) -> PyResult<&[u8]> {
-            if index >= self.inner.len() {
-                return Err(pyo3::exceptions::PyIndexError::new_err(format!(
-                    "Index {} out of bounds",
-                    index
-                )));
+        // Allow python to use reader[i] (i could be negative) or reader[slice]
+        fn __getitem__(&self, py: Python<'_>, index: SequenceIndex) -> PyResult<Py<PyAny>> {
+            match index {
+                SequenceIndex::Int(idx) => {
+                    let len = self.inner.len();
+                    // support negative indices
+                    let i = if idx < 0 { len as isize + idx } else { idx };
+
+                    // negative indices can only go to -len, if idx is still negative, that's an error
+                    if i < 0 || i >= len as isize {
+                        return Err(pyo3::exceptions::PyIndexError::new_err(format!(
+                            "Index {} out of bounds",
+                            idx
+                        )));
+                    }
+
+                    let item = &self.inner[i as usize];
+                    Ok(PyBytes::new(py, item).into_any().unbind())
+                }
+
+                SequenceIndex::Slice(slice) => {
+                    // returning an owned vector if slice
+                    let len = self.inner.len();
+                    let indices = slice.indices(len as isize)?;
+
+                    // I want to try to rewrite this using iterators
+                    let mut elements = Vec::with_capacity(indices.slicelength);
+                    let mut i = indices.start;
+                    for _ in 0..indices.slicelength {
+                        if i >= 0 && i < len as isize {
+                            let item = &self.inner[i as usize];
+                            elements.push(PyBytes::new(py, item));
+                        }
+                        i += indices.step;
+                    }
+                    let list = PyList::new(py, elements)?;
+                    Ok(list.into_any().unbind())
+                }
             }
-            Ok(&self.inner[index])
         }
     }
 

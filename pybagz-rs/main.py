@@ -17,3 +17,5 @@ try:
     assert reader[3] is None
 except IndexError:
     pass  # expected
+
+assert set(reader[:2]) & set(reader[1:]) == {reader[-2]}

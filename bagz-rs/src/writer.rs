@@ -45,6 +45,14 @@ impl BagzWriter {
                 return Err(std::io::Error::other("Failed to write limits"));
             }
         }
+        // there are some subleties with flushing
+        // since buffer is written on Drop, too, there was an interesting bug where running
+        // flush and exiting the scope (function, or Python binding) would cause double flush
+        // i.e. twice the data in a file. By pure accident, a file writen twice is still a valid
+        // bagz file, so tests would pass, but hexdump or a diff would show the difference
+        // clearing the data buffer seems to fix it... but I honestly think this is a loaded gun
+        // waiting to go off in some other scenario
+        self.data.clear();
         Ok(())
     }
 }
